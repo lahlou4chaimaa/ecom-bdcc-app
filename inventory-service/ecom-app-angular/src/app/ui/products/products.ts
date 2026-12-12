@@ -1,10 +1,9 @@
-
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import Keycloak from 'keycloak-js';
 
 @Component({
   selector: 'app-products',
-  standalone: true,
   imports: [],
   templateUrl: './products.html',
   styleUrl: './products.css',
@@ -13,9 +12,12 @@ export class Products implements OnInit {
 
   public products = signal<any[]>([]);
 
-  constructor(private http: HttpClient) {}
+  private http = inject(HttpClient);
+  private keycloak = inject(Keycloak);
 
   ngOnInit() {
+    console.log('Rôles : ' + JSON.stringify(this.keycloak.tokenParsed?.['realm_access']));
+
     this.http.get<any[]>('http://localhost:8087/api/products')
       .subscribe({
         next: (data) => {

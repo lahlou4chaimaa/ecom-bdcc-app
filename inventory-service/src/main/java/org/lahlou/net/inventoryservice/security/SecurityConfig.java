@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -17,8 +18,13 @@ import java.util.Arrays;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
 
+private JwtAuthConverter jwtAuthConverter;
+public SecurityConfig(JwtAuthConverter jwtAuthConverter) {
+    this.jwtAuthConverter = jwtAuthConverter;
+}
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity)
             throws Exception {
@@ -29,13 +35,22 @@ public class SecurityConfig {
                 .sessionManagement(sm ->
                         sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .headers(h -> h.frameOptions(fo -> fo.disable()))
+
                 .authorizeHttpRequests(ar -> ar
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers("/api/**", "/h2-console/**").permitAll()
+                        .requestMatchers("/h2-console/**", "/error").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
+                        //.requestMatchers("/api/products/**").hasAuthority("ADMIN")
                         .anyRequest().authenticated()
                 )
+
+                .oauth2ResourceServer(o2 ->
+                        o2.jwt(jwt->jwt.jwtAuthenticationConverter(jwtAuthConverter))
+                )
+
                 .build();
     }
+
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {

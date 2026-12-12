@@ -1,28 +1,33 @@
+<nav class="navbar navbar-expand bg-white border-bottom">
+  <div class="container">
+    <a class="navbar-brand fw-semibold text-primary" routerLink="/products">Ecom</a>
 
-<nav class="navbar navbar-expand-lg navbar-light bg-light">
-  <div class="container-fluid">
-
-    <a class="navbar-brand" href="#">Navbar</a>
-
-    <ul class="navbar-nav me-auto">
-
+    <ul class="navbar-nav nav-underline me-auto">
       <li class="nav-item">
-        <a class="nav-link" routerLink="/products">
-          Products
-        </a>
+        <a class="nav-link" routerLink="/products" routerLinkActive="active">Products</a>
       </li>
-
       <li class="nav-item">
-        <a class="nav-link" routerLink="/customers">
-          Customers
-        </a>
+        <a class="nav-link" routerLink="/customers" routerLinkActive="active">Customers</a>
       </li>
-
     </ul>
 
+    @if (keycloak.authenticated) {
+      <div class="avatar me-2">
+        {{ keycloak.tokenParsed?.['preferred_username']?.charAt(0)?.toUpperCase() }}
+      </div>
+      <div class="me-3 lh-sm">
+        <div class="fw-semibold">{{ keycloak.tokenParsed?.['preferred_username'] }}</div>
+        <small class="text-muted">
+          {{ keycloak.hasRealmRole('ADMIN') ? 'Administrateur' : 'Utilisateur' }}
+        </small>
+      </div>
+      <button class="btn btn-sm btn-light border" (click)="logout()">Logout</button>
+    } @else {
+      <button class="btn btn-sm btn-primary px-4" (click)="login()">Login</button>
+    }
   </div>
 </nav>
 
 <div class="container mt-4">
-  <router-outlet></router-outlet>
+  <router-outlet />
 </div>
