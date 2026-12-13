@@ -13,7 +13,7 @@ import { App } from './app/app';
 import { routes } from './app/app-routing-module';
 
 const backend = createInterceptorCondition<IncludeBearerTokenCondition>({
-  urlPattern: /^http:\/\/localhost:8087(\/.*)?$/i
+  urlPattern: /^http:\/\/localhost:(8087|8088)(\/.*)?$/i
 });
 
 bootstrapApplication(App, {

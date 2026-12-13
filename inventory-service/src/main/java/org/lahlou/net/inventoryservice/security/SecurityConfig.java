@@ -38,7 +38,7 @@ public SecurityConfig(JwtAuthConverter jwtAuthConverter) {
 
                 .authorizeHttpRequests(ar -> ar
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers("/h2-console/**","/api/products/**", "/error").permitAll()
+                        .requestMatchers("/h2-console/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
                         //.requestMatchers("/api/products/**").hasAuthority("ADMIN")
                         .anyRequest().authenticated()
